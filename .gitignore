@@ -1,0 +1,35 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+frontend/.env*
+!frontend/.env.example
+.pytest_cache/
+
+# Frontend build output and installed packages
+frontend/node_modules/
+frontend/dist/
+
+# Uploaded/generated documents
+data/uploads/*
+data/processed/*
+data/uploads/*.json
+data/processed/*.json
+data/embeddings/
+*.pdf
+*.doc
+*.docx
+*.txt
+
+# Local model artifacts
+models/
+*.gguf
+*.safetensors
+*.bin
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+evaluation/results/
+.DS_Store

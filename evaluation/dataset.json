@@ -1,0 +1,49 @@
+{
+  "dataset_name": "KnowledgeX synthetic retrieval smoke benchmark",
+  "dataset_version": 1,
+  "notice": "Synthetic benchmark content. Contains no user or project documents.",
+  "documents": [
+    {
+      "document_id": "python-guide",
+      "filename": "python-guide.pdf",
+      "text": "Python is a high-level programming language used for automation, web services, scientific computing, and data analysis. Its readable syntax and broad package ecosystem make it useful for rapid development."
+    },
+    {
+      "document_id": "ml-guide",
+      "filename": "machine-learning.pdf",
+      "text": "Machine learning algorithms fit patterns from examples. During training, a model compares predictions with target values and adjusts parameters to reduce a loss function. Validation data helps measure generalization."
+    },
+    {
+      "document_id": "nn-guide",
+      "filename": "neural-networks.pdf",
+      "text": "A neural network learns by passing inputs through layers of weighted connections. Backpropagation calculates gradients of the loss, and gradient descent updates weights to reduce prediction error. Repeating this process over training examples improves the model."
+    },
+    {
+      "document_id": "database-guide",
+      "filename": "database.pdf",
+      "text": "A relational database stores records in tables. SQL queries select, filter, join, and aggregate rows. Indexes can speed up lookups, while transactions help preserve consistency."
+    }
+  ],
+  "questions": [
+    {
+      "question": "How do neural networks learn?",
+      "reference_answer": "They adjust weighted connections using gradients from a loss function, commonly with backpropagation and gradient descent over training examples.",
+      "expected_source_documents": ["nn-guide"]
+    },
+    {
+      "question": "What is machine learning training trying to minimize?",
+      "reference_answer": "Training adjusts model parameters to reduce a loss function comparing predictions with target values.",
+      "expected_source_documents": ["ml-guide"]
+    },
+    {
+      "question": "Why is Python useful for data analysis?",
+      "reference_answer": "Its readable syntax and broad package ecosystem support data analysis and scientific computing.",
+      "expected_source_documents": ["python-guide"]
+    },
+    {
+      "question": "How do relational databases help retrieve records?",
+      "reference_answer": "SQL selects and filters table rows, and indexes can speed up lookups.",
+      "expected_source_documents": ["database-guide"]
+    }
+  ]
+}
