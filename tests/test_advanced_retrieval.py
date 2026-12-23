@@ -9,6 +9,9 @@ sys.path.insert(0, str(BACKEND_DIR))
 from app.services.bm25_service import BM25Retriever
 from app.services import hybrid_search_service, rag_service, reranker_service
 from app.routes import vector_search
+from app.services.auth_service import AuthUser
+
+TEST_USER = AuthUser("11111111-1111-4111-8111-111111111111", "test@example.com", "test-token")
 
 
 def item(doc: str, chunk_id: str, text: str, score: float = 0.8, index: int = 0) -> dict:
@@ -101,9 +104,10 @@ class HybridSearchTests(unittest.TestCase):
         store = MagicMock()
         store.__enter__.return_value = store
         store.index_file.return_value = 2
-        with patch.object(vector_search, "open_store", return_value=store), \
+        with patch.object(vector_search, "ensure_document_owner"), \
+             patch.object(vector_search, "open_store", return_value=store), \
              patch.object(vector_search, "invalidate_bm25_cache") as invalidate:
-            response = vector_search.index_document(document_id)
+            response = vector_search.index_document(document_id, current_user=TEST_USER)
         self.assertEqual(response["indexed_chunks"], 2)
         invalidate.assert_called_once()
 

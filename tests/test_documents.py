@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import AsyncMock, patch
 from io import BytesIO
 from pathlib import Path
 
@@ -17,6 +18,9 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 from app.config import settings
 from app.routes.documents import upload_document
+from app.services.auth_service import AuthUser
+
+TEST_USER = AuthUser("11111111-1111-4111-8111-111111111111", "test@example.com", "test-token")
 
 
 def make_upload(filename: str, content: bytes) -> UploadFile:
@@ -51,13 +55,16 @@ class DocumentApiTests(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.original_upload_dir = settings.upload_dir
         settings.upload_dir = self.temp_dir.name
+        self.storage_patch = patch("app.routes.documents.store_document", new_callable=AsyncMock)
+        self.storage_patch.start()
 
     def tearDown(self) -> None:
         settings.upload_dir = self.original_upload_dir
+        self.storage_patch.stop()
         self.temp_dir.cleanup()
 
     def upload(self, filename: str, content: bytes):
-        return asyncio.run(upload_document(make_upload(filename, content)))
+        return asyncio.run(upload_document(make_upload(filename, content), current_user=TEST_USER))
 
     def test_successful_multipage_pdf_upload(self) -> None:
         response = self.upload("research.pdf", make_pdf())

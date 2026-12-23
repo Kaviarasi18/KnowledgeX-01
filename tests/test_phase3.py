@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import AsyncMock, patch
 from io import BytesIO
 from pathlib import Path
 
@@ -17,6 +18,9 @@ sys.path.insert(0, str(PROJECT_ROOT / "backend"))
 
 from app.config import settings
 from app.routes.documents import process_document, upload_document
+from app.services.auth_service import AuthUser
+
+TEST_USER = AuthUser("11111111-1111-4111-8111-111111111111", "test@example.com", "test-token")
 from app.services.text_cleaner import clean_text
 from app.services.text_chunker import chunk_text, validate_chunk_configuration
 
@@ -106,20 +110,23 @@ class ProcessingApiTests(unittest.TestCase):
         self.original_processed_dir = settings.processed_dir
         settings.upload_dir = self.temp_dir.name
         settings.processed_dir = self.processed_dir.name
+        self.storage_patch = patch("app.routes.documents.store_document", new_callable=AsyncMock)
+        self.storage_patch.start()
 
     def tearDown(self) -> None:
         settings.upload_dir = self.original_upload_dir
         settings.processed_dir = self.original_processed_dir
+        self.storage_patch.stop()
         self.temp_dir.cleanup()
         self.processed_dir.cleanup()
 
     def upload(self, filename: str, content: bytes):
-        return asyncio.run(upload_document(make_upload(filename, content)))
+        return asyncio.run(upload_document(make_upload(filename, content), current_user=TEST_USER))
 
     def test_process_and_processed_json(self) -> None:
         response = self.upload("pages.pdf", make_pdf(["Page one", "Page two"]))
         document_id = response.document.document_id
-        summary = asyncio.run(process_document(document_id))
+        summary = asyncio.run(process_document(document_id, current_user=TEST_USER))
         self.assertEqual(summary["document_id"], document_id)
         self.assertEqual(summary["total_pages"], 2)
         self.assertGreater(summary["total_chunks"], 0)
@@ -143,7 +150,7 @@ class ProcessingApiTests(unittest.TestCase):
         for filename, content in documents:
             with self.subTest(filename=filename):
                 uploaded = self.upload(filename, content)
-                result = asyncio.run(process_document(uploaded.document.document_id))
+                result = asyncio.run(process_document(uploaded.document.document_id, current_user=TEST_USER))
                 self.assertEqual(result["total_chunks"], 1)
                 processed = Path(self.processed_dir.name) / f"{uploaded.document.document_id}.json"
                 payload = json.loads(processed.read_text(encoding="utf-8"))
@@ -153,26 +160,26 @@ class ProcessingApiTests(unittest.TestCase):
     def test_repeated_processing_is_consistent(self) -> None:
         response = self.upload("repeat.pdf", make_pdf(["Repeated text"]))
         document_id = response.document.document_id
-        first = asyncio.run(process_document(document_id))
+        first = asyncio.run(process_document(document_id, current_user=TEST_USER))
         output = Path(self.processed_dir.name) / f"{document_id}.json"
         first_json = output.read_bytes()
-        second = asyncio.run(process_document(document_id))
+        second = asyncio.run(process_document(document_id, current_user=TEST_USER))
         self.assertEqual(first, second)
         self.assertEqual(first_json, output.read_bytes())
 
     def test_missing_document_and_invalid_id(self) -> None:
         with self.assertRaises(HTTPException) as missing:
-            asyncio.run(process_document("12345678-1234-1234-1234-123456789012"))
+            asyncio.run(process_document("12345678-1234-1234-1234-123456789012", current_user=TEST_USER))
         self.assertEqual(missing.exception.status_code, 404)
 
         with self.assertRaises(HTTPException) as invalid:
-            asyncio.run(process_document("../bad"))
+            asyncio.run(process_document("../bad", current_user=TEST_USER))
         self.assertEqual(invalid.exception.status_code, 400)
 
     def test_empty_pages(self) -> None:
         response = self.upload("empty-page.pdf", make_pdf([""]))
         with self.assertRaises(HTTPException) as error:
-            asyncio.run(process_document(response.document.document_id))
+            asyncio.run(process_document(response.document.document_id, current_user=TEST_USER))
         self.assertEqual(error.exception.status_code, 422)
 
 

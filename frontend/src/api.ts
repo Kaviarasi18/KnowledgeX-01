@@ -31,9 +31,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 const post = (path: string, body?: unknown) => request<Record<string, unknown>>(path, body === undefined ? { method: 'POST' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-export async function upload(file: File): Promise<UploadResponse> {
+export async function upload(file: File, onProgress?: (percent: number) => void): Promise<UploadResponse> {
   const data = new FormData(); data.append('file', file);
-  return request('/api/v1/documents/upload', { method: 'POST', body: data });
+  const { data: auth } = await supabase?.auth.getSession() ?? { data: { session: null } };
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${configuredBase}/api/v1/documents/upload`);
+    if (auth.session?.access_token) xhr.setRequestHeader('Authorization', `Bearer ${auth.session.access_token}`);
+    xhr.upload.onprogress = event => {
+      if (event.lengthComputable) onProgress?.(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onerror = () => reject(new Error('Could not reach the KnowledgeX API. Check that the backend is running and the API base URL is correct.'));
+    xhr.onload = () => {
+      let body: Record<string, unknown>;
+      try { body = JSON.parse(xhr.responseText) as Record<string, unknown>; }
+      catch { reject(new Error(`Upload failed (${xhr.status}).`)); return; }
+      if (xhr.status < 200 || xhr.status >= 300) {
+        const detail = body.detail;
+        reject(new Error(typeof detail === 'string' ? detail : JSON.stringify(detail ?? body)));
+        return;
+      }
+      resolve(body as unknown as UploadResponse);
+    };
+    xhr.send(data);
+  });
 }
 export const processDocument = (id: string, storagePath?: string) => post(`/api/v1/documents/${encodeURIComponent(id)}/process${storagePath ? `?storage_path=${encodeURIComponent(storagePath)}` : ''}`);
 export const embedDocument = (id: string) => post(`/api/v1/documents/${encodeURIComponent(id)}/embed`);

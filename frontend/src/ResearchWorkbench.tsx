@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, FileText, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowDownToLine, Check, FileText, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react';
 import { compareDocuments, generateInsights, generateResearchReport, listIndexedDocuments, type ComparisonResponse, type IndexedDocument, type InsightsResponse, type ResearchCitation, type ResearchRequest, type ResearchStatement, type ReportResponse } from './api';
 
 export type ResearchMode = 'ask' | 'compare' | 'insights' | 'report';
@@ -76,8 +76,82 @@ export default function ResearchWorkbench({ mode }: { mode: Exclude<ResearchMode
 
 function ResearchResult({ mode, result }: { mode: Exclude<ResearchMode, 'ask'>; result: Output }) {
   const sourceMap = new Map(result.sources.map(source => [source.source_id, source]));
+  const downloadReport = () => {
+    const report = result as ReportResponse;
+    const sections: [string, ResearchStatement[]][] = [
+      ['Executive summary', report.executive_summary], ['Main findings', report.main_findings],
+      ['Detailed analysis', report.detailed_analysis], ['Cross-document comparisons', report.cross_document_comparisons],
+      ['Limitations and missing evidence', report.limitations],
+    ];
+    const lines: { text: string; kind: 'title' | 'heading' | 'body' | 'small' }[] = [{ text: report.title, kind: 'title' }];
+    for (const [heading, statements] of sections) {
+      lines.push({ text: heading, kind: 'heading' });
+      if (!statements.length) lines.push({ text: 'No findings.', kind: 'body' });
+      for (const statement of statements) {
+        lines.push({ text: `${statement.evidence_status === 'supported' ? 'Supported' : 'Insufficient evidence'}: ${statement.statement}`, kind: 'body' });
+        if (statement.source_ids.length) lines.push({ text: `Sources: ${statement.source_ids.map(id => { const source = sourceMap.get(id); return source ? `${source.filename}, page ${source.page_number}` : id; }).join('; ')}`, kind: 'small' });
+      }
+    }
+    lines.push({ text: 'Retrieved source passages', kind: 'heading' });
+    for (const source of report.sources) {
+      lines.push({ text: `${source.filename}, page ${source.page_number} (${source.source_id})`, kind: 'small' });
+      lines.push({ text: source.excerpt, kind: 'body' });
+    }
+    const wrap = (text: string, limit: number) => {
+      const words = text.replace(/\s+/g, ' ').trim().split(' ');
+      const result: string[] = []; let line = '';
+      for (const word of words) {
+        if (line && `${line} ${word}`.length > limit) { result.push(line); line = word; }
+        else line += `${line ? ' ' : ''}${word}`;
+      }
+      if (line) result.push(line);
+      return result.length ? result : [''];
+    };
+    const pages: typeof lines[] = [[]]; let y = 748;
+    for (const item of lines) {
+      const size = item.kind === 'title' ? 20 : item.kind === 'heading' ? 14 : item.kind === 'small' ? 9 : 11;
+      const leading = size + (item.kind === 'heading' ? 9 : 6);
+      const maxChars = Math.floor(88 * 11 / size);
+      const wrapped = wrap(item.text, maxChars);
+      if (item.kind === 'heading' && y < 80) { pages.push([]); y = 748; }
+      for (const text of wrapped) {
+        if (y < 55) { pages.push([]); y = 748; }
+        pages[pages.length - 1].push({ ...item, text }); y -= leading;
+      }
+      y -= item.kind === 'heading' ? 5 : 2;
+    }
+    const pdfEscape = (text: string) => text.normalize('NFKD').replace(/[^\x20-\x7e]/g, '?').replace(/([\\()])/g, '\\$1');
+    const objects: string[] = ['', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
+    const pageRefs: number[] = [];
+    pages.forEach((page, index) => {
+      const pageId = 5 + index * 2; const contentId = pageId + 1; pageRefs.push(pageId);
+      let cursorY = 748;
+      const commands = page.map(item => {
+        const size = item.kind === 'title' ? 20 : item.kind === 'heading' ? 14 : item.kind === 'small' ? 9 : 11;
+        const leading = size + (item.kind === 'heading' ? 9 : 6);
+        const font = item.kind === 'title' || item.kind === 'heading' ? 'F2' : 'F1';
+        const color = item.kind === 'title' || item.kind === 'heading' ? '0.16 0.10 0.42' : '0.12 0.12 0.20';
+        const command = `BT /${font} ${size} Tf ${color} rg 48 ${cursorY} Td (${pdfEscape(item.text)}) Tj ET`;
+        cursorY -= leading + (item.kind === 'heading' ? 5 : 2);
+        return command;
+      }).join('\n');
+      objects[pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`;
+      objects[contentId] = `<< /Length ${commands.length} >>\nstream\n${commands}\nendstream`;
+    });
+    objects[0] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objects[1] = `<< /Type /Pages /Kids [${pageRefs.map(id => `${id} 0 R`).join(' ')}] /Count ${pageRefs.length} >>`;
+    let pdf = '%PDF-1.4\n'; const offsets = [0];
+    objects.forEach((object, index) => { offsets.push(pdf.length); pdf += `${index + 1} 0 obj\n${object}\nendobj\n`; });
+    const xrefOffset = pdf.length;
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    const blob = new Blob([new TextEncoder().encode(pdf)], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeTitle = report.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'research-report';
+    link.href = url; link.download = `${safeTitle}.pdf`; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  };
   return <div className="research-result" aria-live="polite">
-    <div className="result-title"><div><div className="eyebrow">RESEARCH OUTPUT</div><h2>{mode === 'report' ? (result as ReportResponse).title : mode === 'compare' ? 'Document comparison' : 'Research insights'}</h2></div><span>{result.sources.length} cited passages</span></div>
+    <div className="result-title"><div><div className="eyebrow">RESEARCH OUTPUT</div><h2>{mode === 'report' ? (result as ReportResponse).title : mode === 'compare' ? 'Document comparison' : 'Research insights'}</h2></div><div className="result-actions">{mode === 'report' && <button className="button secondary download-report" onClick={downloadReport}><ArrowDownToLine size={15}/> Download report</button>}<span>{result.sources.length} cited passages</span></div></div>
     {mode === 'compare' && <>
       <StatementSection title="Summary" statements={(result as ComparisonResponse).summary} sources={sourceMap}/>
       {(result as ComparisonResponse).document_findings.map(document => <StatementSection key={document.document_id} title={document.filename} statements={document.findings} sources={sourceMap}/>)}
