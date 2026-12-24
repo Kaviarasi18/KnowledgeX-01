@@ -16,6 +16,8 @@ data/processed/*
 data/uploads/*.json
 data/processed/*.json
 data/embeddings/
+# Local Qdrant index files (keep the tracked database intact; this ignores new local files).
+data/qdrant_storage/
 *.pdf
 *.doc
 *.docx

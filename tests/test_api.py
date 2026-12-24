@@ -7,6 +7,7 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
+from app.config import parse_cors_origins
 from app.main import app, health, root
 
 
@@ -30,6 +31,12 @@ class KnowledgeXApiTests(unittest.TestCase):
         self.assertIn("/docs", paths)
         self.assertIn("/", paths)
         self.assertIn("/health", paths)
+
+    def test_cors_origins_are_parsed_as_exact_unique_origins(self) -> None:
+        self.assertEqual(
+            parse_cors_origins(" https://app.example,https://preview.example/, https://app.example "),
+            ["https://app.example", "https://preview.example"],
+        )
 
 
 if __name__ == "__main__":

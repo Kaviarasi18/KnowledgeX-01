@@ -25,6 +25,7 @@ class Settings(BaseSettings):
         Path(__file__).resolve().parents[2] / "data" / "qdrant_storage"
     )
     qdrant_collection_name: str = "knowledgex_chunks"
+    cors_allowed_origins: str = ""
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
     gemini_api_key: str | None = None
@@ -78,3 +79,8 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def parse_cors_origins(value: str) -> list[str]:
+    """Parse a comma-separated list of exact browser origins."""
+    return list(dict.fromkeys(origin.strip().rstrip("/") for origin in value.split(",") if origin.strip()))

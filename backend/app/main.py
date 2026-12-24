@@ -1,8 +1,9 @@
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from .config import settings
+from .config import parse_cors_origins, settings
 from .routes.documents import router as documents_router
 from .routes.embeddings import router as embeddings_router
 from .routes.vector_search import router as vector_search_router
@@ -15,6 +16,15 @@ app = FastAPI(
     description=settings.app_description,
     version=settings.app_version,
 )
+
+cors_origins = parse_cors_origins(settings.cors_allowed_origins)
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
 
 app.include_router(documents_router, prefix="/api/v1/documents")
 app.include_router(embeddings_router, prefix="/api/v1/documents")
