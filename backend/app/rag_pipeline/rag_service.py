@@ -5,7 +5,7 @@ from typing import Any
 
 from ..config import settings
 from .embedding_service import EmbeddingModelError, get_embedding_model
-from .gemini_provider import generate_answer
+from ..services.gemini_provider import generate_answer
 from .hybrid_search_service import hybrid_search
 from .qdrant_service import open_store, validate_vector
 from .reranker_service import RerankingError, rerank

@@ -40,8 +40,8 @@ def main() -> None:
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
         from backend.app.main import app
-        from backend.app.services.embedding_service import get_embedding_model
-        from backend.app.services.qdrant_service import open_store
+        from backend.app.rag_pipeline.embedding_service import get_embedding_model
+        from backend.app.rag_pipeline.qdrant_service import open_store
 
         server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
         server_thread = threading.Thread(target=server.run, daemon=True)

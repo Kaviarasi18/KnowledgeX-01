@@ -10,7 +10,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 from fastapi.testclient import TestClient
 from app.main import app
 from app.services.auth_service import AuthUser, require_user
-from app.services import rag_service
+from app.rag_pipeline import rag_service
 from app.services import gemini_provider
 
 

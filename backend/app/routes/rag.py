@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from ..config import settings
 from ..services.auth_service import AuthUser, require_user, resolve_direct_user
 from ..schemas.rag import AskRequest, AskResponse
-from ..services.embedding_service import EmbeddingModelError
+from ..rag_pipeline.embedding_service import EmbeddingModelError
 from ..services.gemini_provider import (
     GeminiApiKeyMissingError,
     GeminiAuthenticationError,
@@ -13,7 +13,7 @@ from ..services.gemini_provider import (
     GeminiRateLimitError,
     GeminiTimeoutError,
 )
-from ..services.rag_service import (
+from ..rag_pipeline.rag_service import (
     answer_question,
 )
 

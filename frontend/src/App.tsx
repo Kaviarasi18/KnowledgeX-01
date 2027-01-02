@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, BookOpen, Bot, Check, CheckCircle2, ChevronRight, CircleHelp, FileText, Files, Folder, LayoutDashboard, Lightbulb, LoaderCircle, LogOut, Menu, MessageSquareText, Quote, Scale, Search, Send, Sparkles, UploadCloud, X } from 'lucide-react';
-import { ask, embedDocument, health, indexDocument, processDocument, upload, type AskResponse, type Document, type Stage } from './api';
+import { ask, embedDocument, health, indexDocument, processDocument, upload, type AskResponse, type Document, type Stage } from './services/api';
 import { supabase, supabaseConfigured } from './supabase';
 import type { Session } from '@supabase/supabase-js';
 import AuthScreen from './AuthScreen';
-import ResearchWorkbench, { ResearchModeNav, type ResearchMode } from './ResearchWorkbench';
+import ResearchWorkbench, { ResearchModeNav, type ResearchMode } from './components/ResearchWorkbench';
 
 type Page = 'Dashboard' | 'My Documents' | 'Research Assistant';
 type Message = { role: 'user' | 'assistant'; text: string; sources?: AskResponse['sources']; error?: boolean };

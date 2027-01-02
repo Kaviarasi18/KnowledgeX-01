@@ -15,8 +15,8 @@ from ..schemas.document import (
     ExtractedPage,
 )
 from ..schemas.research import IndexedDocumentList
-from ..services.qdrant_service import QdrantConfigurationError, open_store
-from ..services.pdf_extractor import (
+from ..rag_pipeline.qdrant_service import QdrantConfigurationError, open_store
+from ..rag_pipeline.pdf_extractor import (
     CorruptedPdfError,
     PasswordProtectedPdfError,
     SUPPORTED_DOCUMENT_EXTENSIONS,
@@ -24,8 +24,8 @@ from ..services.pdf_extractor import (
 )
 from ..services.auth_service import AuthUser, require_user, resolve_direct_user
 from ..services.supabase_storage import document_object_path, fetch_document, store_document
-from ..services.text_cleaner import clean_text
-from ..services.text_chunker import chunk_text, validate_chunk_configuration
+from ..rag_pipeline.text_cleaner import clean_text
+from ..rag_pipeline.text_chunker import chunk_text, validate_chunk_configuration
 
 
 router = APIRouter(tags=["documents"])

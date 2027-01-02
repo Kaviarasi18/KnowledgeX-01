@@ -17,12 +17,12 @@ import fitz
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from backend.app.services.bm25_service import BM25Retriever
-from backend.app.services.pdf_extractor import extract_pdf
-from backend.app.services.qdrant_service import QdrantVectorStore
-from backend.app.services.reranker_service import rerank
-from backend.app.services.text_chunker import chunk_text
-from backend.app.services.hybrid_search_service import reciprocal_rank_fusion
+from backend.app.rag_pipeline.bm25_service import BM25Retriever
+from backend.app.rag_pipeline.pdf_extractor import extract_pdf
+from backend.app.rag_pipeline.qdrant_service import QdrantVectorStore
+from backend.app.rag_pipeline.reranker_service import rerank
+from backend.app.rag_pipeline.text_chunker import chunk_text
+from backend.app.rag_pipeline.hybrid_search_service import reciprocal_rank_fusion
 
 
 DATASET = ROOT / "evaluation" / "dataset.json"

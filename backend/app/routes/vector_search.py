@@ -8,13 +8,13 @@ from ..config import settings
 from ..services.auth_service import AuthUser, require_user, resolve_direct_user
 from .documents import ensure_document_owner
 from ..schemas.search import SearchRequest, SearchResult
-from ..services.qdrant_service import (
+from ..rag_pipeline.qdrant_service import (
     EmbeddingFileError,
     QdrantConfigurationError,
     open_store,
     validate_vector,
 )
-from ..services.bm25_service import invalidate_bm25_cache
+from ..rag_pipeline.bm25_service import invalidate_bm25_cache
 
 router = APIRouter(tags=["vector search"])
 

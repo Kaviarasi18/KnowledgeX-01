@@ -25,7 +25,7 @@ from app.schemas.research import (
     ResearchStatement,
 )
 from app.services import research_service
-from app.services.qdrant_service import QdrantVectorStore
+from app.rag_pipeline.qdrant_service import QdrantVectorStore
 from app.services.gemini_provider import GeminiTimeoutError
 
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownToLine, Check, FileText, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react';
-import { compareDocuments, generateInsights, generateResearchReport, listIndexedDocuments, type ComparisonResponse, type IndexedDocument, type InsightsResponse, type ResearchCitation, type ResearchRequest, type ResearchStatement, type ReportResponse } from './api';
+import { compareDocuments, generateInsights, generateResearchReport, listIndexedDocuments, type ComparisonResponse, type IndexedDocument, type InsightsResponse, type ResearchCitation, type ResearchRequest, type ResearchStatement, type ReportResponse } from '../services/api';
 
 export type ResearchMode = 'ask' | 'compare' | 'insights' | 'report';
 type Output = ComparisonResponse | InsightsResponse | ReportResponse;

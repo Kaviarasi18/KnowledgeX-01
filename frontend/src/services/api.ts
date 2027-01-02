@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabase } from '../supabase';
 
 export type UploadResponse = { document: { document_id: string; original_filename: string; file_size_bytes: number; page_count: number; total_extracted_character_count: number; processing_status: string }; storage_path: string; message: string };
 export type Stage = 'uploaded' | 'processed' | 'embedded' | 'indexed';

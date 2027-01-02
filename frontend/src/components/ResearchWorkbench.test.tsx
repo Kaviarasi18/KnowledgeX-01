@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import ResearchWorkbench from './ResearchWorkbench';
 
 const api = vi.hoisted(() => ({ listIndexedDocuments: vi.fn(), compareDocuments: vi.fn(), generateInsights: vi.fn(), generateResearchReport: vi.fn() }));
-vi.mock('./api', () => api);
+vi.mock('../services/api', () => api);
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('research workbench', () => {

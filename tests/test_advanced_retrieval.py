@@ -6,8 +6,10 @@ from unittest.mock import MagicMock, patch
 BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
-from app.services.bm25_service import BM25Retriever
-from app.services import hybrid_search_service, rag_service, reranker_service
+from app.rag_pipeline.bm25_service import BM25Retriever
+from app.rag_pipeline import hybrid_search_service
+from app.rag_pipeline import rag_service
+from app.rag_pipeline import reranker_service
 from app.routes import vector_search
 from app.services.auth_service import AuthUser
 

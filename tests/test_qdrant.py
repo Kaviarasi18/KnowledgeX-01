@@ -8,7 +8,7 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parents[1] / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
-from app.services.qdrant_service import (
+from app.rag_pipeline.qdrant_service import (
     EmbeddingFileError,
     QdrantConfigurationError,
     QdrantVectorStore,

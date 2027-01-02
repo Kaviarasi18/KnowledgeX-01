@@ -21,13 +21,13 @@ from ..schemas.research import (
     ResearchReportResponse,
     ResearchStatement,
 )
-from .embedding_service import EmbeddingModelError
+from ..rag_pipeline.embedding_service import EmbeddingModelError
 from .gemini_provider import generate_answer
-from .hybrid_search_service import hybrid_search
-from .pdf_extractor import SUPPORTED_DOCUMENT_EXTENSIONS
-from .qdrant_service import QdrantConfigurationError, open_store
-from .rag_service import embed_question
-from .reranker_service import RerankingError, rerank
+from ..rag_pipeline.hybrid_search_service import hybrid_search
+from ..rag_pipeline.pdf_extractor import SUPPORTED_DOCUMENT_EXTENSIONS
+from ..rag_pipeline.qdrant_service import QdrantConfigurationError, open_store
+from ..rag_pipeline.rag_service import embed_question
+from ..rag_pipeline.reranker_service import RerankingError, rerank
 
 Content = TypeVar("Content", bound=BaseModel)
 

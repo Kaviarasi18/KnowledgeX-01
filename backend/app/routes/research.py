@@ -9,7 +9,7 @@ from ..schemas.research import (
     ResearchReportResponse,
 )
 from ..services.auth_service import AuthUser, require_user, resolve_direct_user
-from ..services.embedding_service import EmbeddingModelError
+from ..rag_pipeline.embedding_service import EmbeddingModelError
 from ..services.gemini_provider import (
     GeminiApiKeyMissingError,
     GeminiAuthenticationError,
@@ -17,7 +17,7 @@ from ..services.gemini_provider import (
     GeminiRateLimitError,
     GeminiTimeoutError,
 )
-from ..services.qdrant_service import QdrantConfigurationError
+from ..rag_pipeline.qdrant_service import QdrantConfigurationError
 from ..services.research_service import (
     ResearchGenerationError,
     SelectedDocumentNotFoundError,

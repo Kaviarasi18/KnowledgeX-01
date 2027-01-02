@@ -21,8 +21,8 @@ from app.routes.documents import process_document, upload_document
 from app.services.auth_service import AuthUser
 
 TEST_USER = AuthUser("11111111-1111-4111-8111-111111111111", "test@example.com", "test-token")
-from app.services.text_cleaner import clean_text
-from app.services.text_chunker import chunk_text, validate_chunk_configuration
+from app.rag_pipeline.text_cleaner import clean_text
+from app.rag_pipeline.text_chunker import chunk_text, validate_chunk_configuration
 
 
 def make_upload(filename: str, content: bytes) -> UploadFile:

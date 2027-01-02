@@ -59,15 +59,19 @@ python -m pip install -r requirements.txt
 
 The Phase 2 backend additionally requires PyMuPDF and `python-multipart`.
 
+## Launch KnowledgeX locally
+
+From the `KnowledgeX` directory, run `./start-knowledgex.ps1`. It starts the API on port `8011` and opens the frontend at `http://127.0.0.1:5188/`. The launcher stops if either port is already occupied. Use `-NoBrowser` to start without opening a browser.
+
 ## Start the FastAPI server
 
 Run from `KnowledgeX/backend`:
 
 ```powershell
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8011
 ```
 
-Open `http://127.0.0.1:8000/docs` for Swagger UI.
+Open `http://127.0.0.1:8011/docs` for Swagger UI.
 
 ## Start the frontend
 
@@ -78,7 +82,7 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (usually `http://localhost:5173`). The local development server proxies `/api` and `/health` to `http://127.0.0.1:8000`, so local use does not need backend CORS changes. To point the frontend directly at a different backend, set `VITE_API_BASE_URL` in `frontend/.env.local` and configure that backend or its reverse proxy to allow the frontend origin. This FastAPI app does not currently configure CORS. Never put backend credentials in a `VITE_` variable.
+Open `http://127.0.0.1:5188/`. The development server proxies `/api` and `/health` to `http://127.0.0.1:8011`. Set `KNOWLEDGEX_API_PROXY_TARGET` to use another local API address. For direct browser requests to another backend, set `VITE_API_BASE_URL` and configure `CORS_ALLOWED_ORIGINS` on that backend. Never put backend credentials in a `VITE_` variable.
 
 The UI supports PDF upload, then process, embedding, and indexing in order. A document is shown as ready only after the index endpoint succeeds. Open Research Assistant to submit a question; the research tools also load indexed documents from `/api/v1/documents/indexed` for comparisons, insights, and reports. Source cards display metadata returned by the API.
 
@@ -109,7 +113,7 @@ Frontend checks: `npm test`, `npm run lint`, and `npm run build` from `frontend`
 Send a PDF, DOCX, TXT, or Markdown file as multipart field `file`:
 
 ```powershell
-curl.exe -F "file=@C:\path\to\document.pdf" http://127.0.0.1:8000/api/v1/documents/upload
+curl.exe -F "file=@C:\path\to\document.pdf" http://127.0.0.1:8011/api/v1/documents/upload
 ```
 
 The maximum upload size is 20 MB. PDFs are checked for a valid `%PDF-` signature, DOCX files must contain a readable Word document XML part, and TXT/Markdown files must be UTF-8 text. Original uploads are stored in `data/uploads/` using UUID-based filenames with their supported extension; client filenames are sanitized and not used as storage paths. PDF pages retain their physical page numbers. DOCX, TXT, and Markdown are represented as one logical text page because those formats do not provide stable PDF-style page numbers in this pipeline. OCR applies only to scanned PDFs and is not supported.
@@ -160,7 +164,7 @@ The character-based defaults are **1000 characters per chunk** and **150 charact
 Process an uploaded document:
 
 ```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/v1/documents/{document_id}/process
+curl.exe -X POST http://127.0.0.1:8011/api/v1/documents/{document_id}/process
 ```
 
 Example response:
@@ -183,7 +187,7 @@ The deterministic output is stored at `data/processed/{document_id}.json` and re
 Phase 4 uses the local Sentence Transformers model `sentence-transformers/all-MiniLM-L6-v2` and generates one 384-dimensional embedding per processed chunk. The model is loaded lazily once per API process and reused. Embeddings are L2-normalized, which makes dot product equivalent to cosine similarity for these vectors.
 
 ```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/v1/documents/{document_id}/embed
+curl.exe -X POST http://127.0.0.1:8011/api/v1/documents/{document_id}/embed
 ```
 
 The processed document must exist from Phase 3. Output is stored at `data/embeddings/{document_id}.json`. The API summary does not expose vectors.
@@ -199,7 +203,7 @@ The local persistent database is stored at `data/qdrant_storage/` by default. Se
 Index a document after its Phase 4 embeddings exist:
 
 ```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/v1/documents/{document_id}/index
+curl.exe -X POST http://127.0.0.1:8011/api/v1/documents/{document_id}/index
 ```
 
 Example response:
@@ -218,7 +222,7 @@ Example response:
 Search requires a 384-number embedding supplied by the caller. Query embedding generation is not part of this phase. `document_id` is optional and `limit` defaults to 5 (maximum 50).
 
 ```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/v1/search `
+curl.exe -X POST http://127.0.0.1:8011/api/v1/search `
   -H "Content-Type: application/json" `
   -d '{"query_embedding":[0.01, 0.02], "limit":5}'
 ```
@@ -281,7 +285,7 @@ BM25_CACHE_TTL_SECONDS=300
 Ask a question after documents have been embedded and indexed:
 
 ```powershell
-curl.exe -X POST http://127.0.0.1:8000/api/v1/ask `
+curl.exe -X POST http://127.0.0.1:8011/api/v1/ask `
   -H "Content-Type: application/json" `
   -d '{"question":"How do neural networks learn?", "top_k":5}'
 ```

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from ..config import settings
 from ..services.auth_service import AuthUser, require_user, resolve_direct_user
 from .documents import ensure_document_owner
-from ..services.embedding_service import (
+from ..rag_pipeline.embedding_service import (
     EmbeddingError,
     EmbeddingModelError,
     ProcessedDocumentError,
